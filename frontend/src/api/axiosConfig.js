@@ -1,0 +1,31 @@
+import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:8080",
+  headers: { "Content-Type": "application/json" },
+  timeout: 10000,
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("jwt");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem("jwt");
+      // Optional: redirect to login
+      // window.location.href = "/login";
+    }
+
+    // ✅ DO NOT spread error — it loses `response` (non-enumerable class property)
+    return Promise.reject(error);
+  },
+);
+
+export default api;
